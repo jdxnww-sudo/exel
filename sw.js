@@ -1,0 +1,4 @@
+const C='excel-v1',CORE=["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "formulas.pdf", "pages/s00.webp", "pages/s01.webp", "pages/s02.webp", "pages/s03.webp", "pages/s04.webp", "pages/s05.webp", "pages/s06.webp", "pages/s07.webp", "pages/s08.webp", "pages/s09.webp"];
+self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>Promise.all(CORE.map(u=>c.add(u).catch(()=>0)))).then(()=>self.skipWaiting()))});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
+self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(r=>r||fetch(e.request).then(n=>{const cp=n.clone();caches.open(C).then(c=>c.put(e.request,cp));return n}).catch(()=>caches.match('index.html'))))});

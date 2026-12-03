@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0e1511">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Excel формулы">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Excel: формулы и функции</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#0e1511;color:#e8f3ec;font:500 14px/1.2 -apple-system,"Segoe UI",Roboto,Arial,sans-serif;overscroll-behavior:none}
+#tr{display:flex;height:100%;width:max-content;transition:transform .35s cubic-bezier(.3,.7,.2,1)}
+.pg{flex:0 0 100vw;width:100vw;height:100%;display:flex;align-items:center;justify-content:center}
+.im{width:min(100vw,calc(100vh*16/9));aspect-ratio:16/9;background-color:#fff;background-repeat:no-repeat;background-size:100% 1000%}
+.z{position:fixed;top:0;bottom:0;width:22%;z-index:3}
+#zl{left:0}#zr{right:0}#zc{left:22%;right:22%}
+#bar{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;align-items:center;gap:10px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#0e1511ee 60%);transition:opacity .3s,transform .3s}
+#bar.h{opacity:0;transform:translateY(100%);pointer-events:none}
+#pr{flex:1;height:4px;background:#2a3a30;position:relative}#pr i{position:absolute;left:0;top:0;bottom:0;background:#3ddc84;width:0}
+button{background:#1d6f42;color:#fff;border:0;padding:10px 14px;font:600 14px/1 inherit;min-width:44px}
+button.g{background:#24352b}
+#grid{position:fixed;inset:0;z-index:9;background:#0e1511;overflow:auto;padding:max(12px,env(safe-area-inset-top)) 12px 12px;display:none;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;align-content:start}
+#grid.o{display:grid}
+.th{position:relative;cursor:pointer}.th .im{width:100%}
+.th b{position:absolute;left:0;bottom:0;background:#0e1511cc;color:#fff;padding:3px 7px;font-size:12px}
+.th.c{outline:3px solid #3ddc84}
+#top{position:fixed;top:0;left:0;right:0;z-index:4;padding:8px 14px;padding-top:max(8px,env(safe-area-inset-top));font-size:12px;color:#9bb7a5;display:flex;justify-content:space-between;transition:opacity .3s;pointer-events:none}
+#top.h{opacity:0}
+</style>
+</head>
+<body>
+<div id="tr"></div>
+<div class="z" id="zl"></div><div class="z" id="zr"></div><div class="z" id="zc"></div>
+<div id="top"><span>Excel: формулы и функции</span><span id="hint"></span></div>
+<div id="bar"><button class="g" id="pv">‹</button><div id="pr"><i></i></div><button class="g" id="cn">1 / 100</button><button class="g" id="nx">›</button><a href="formulas.pdf" style="text-decoration:none"><button class="g">PDF</button></a></div>
+<div id="grid"></div>
+<script>
+const N=100,PER=10,tr=document.getElementById('tr'),bar=document.getElementById('bar'),top_=document.getElementById('top'),grid=document.getElementById('grid');
+const sheetUrl=i=>'pages/s'+String(Math.floor(i/PER)).padStart(2,'0')+'.webp';
+const pos=i=>'0 '+((i%PER)/(PER-1)*100)+'%';
+let cur=0;try{cur=Math.min(N-1,Math.max(0,+localStorage.getItem('xp')||0))}catch(e){}
+const pgs=[];
+for(let i=0;i<N;i++){const p=document.createElement('div');p.className='pg';p.innerHTML='<div class="im"></div>';tr.appendChild(p);pgs.push(p.firstChild)}
+function load(i){if(i<0||i>=N)return;const e=pgs[i];if(!e.dataset.l){e.dataset.l=1;e.style.backgroundImage='url('+sheetUrl(i)+')';e.style.backgroundPosition=pos(i)}}
+function go(n,anim){n=Math.max(0,Math.min(N-1,n));cur=n;
+  tr.style.transition=anim===false?'none':'';tr.style.transform='translateX(-'+n*100+'vw)';
+  for(let k=n-2;k<=n+PER;k++)load(k);
+  document.getElementById('cn').textContent=(n+1)+' / '+N;
+  document.querySelector('#pr i').style.width=((n+1)/N*100)+'%';
+  try{localStorage.setItem('xp',n)}catch(e){}}
+const zoomed=()=>window.visualViewport&&visualViewport.scale>1.05;
+document.getElementById('zl').onclick=()=>go(cur-1);
+document.getElementById('zr').onclick=()=>go(cur+1);
+document.getElementById('zc').onclick=()=>{bar.classList.toggle('h');top_.classList.toggle('h')};
+pv.onclick=()=>go(cur-1);nx.onclick=()=>go(cur+1);
+let x0=null,y0=0;
+addEventListener('touchstart',e=>{if(e.touches.length===1){x0=e.touches[0].clientX;y0=e.touches[0].clientY}else x0=null},{passive:true});
+addEventListener('touchend',e=>{if(x0===null||zoomed())return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.4)go(cur+(dx<0?1:-1));x0=null});
+addEventListener('keydown',e=>{if(grid.classList.contains('o')){if(e.key==='Escape')grid.classList.remove('o');return}
+  if(['ArrowRight','ArrowDown','PageDown',' '].includes(e.key)){e.preventDefault();go(cur+1)}else if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key))go(cur-1);else if(e.key==='Home')go(0);else if(e.key==='End')go(N-1);else if(e.key==='g')cn.click()});
+cn.onclick=()=>{if(!grid.dataset.b){grid.dataset.b=1;for(let i=0;i<N;i++){const t=document.createElement('div');t.className='th';t.innerHTML='<div class="im" style="background-image:url('+sheetUrl(i)+');background-position:'+pos(i)+'"></div><b>'+(i+1)+'</b>';t.onclick=()=>{grid.classList.remove('o');go(i,false)};grid.appendChild(t)}}
+  grid.querySelectorAll('.th').forEach((t,i)=>t.classList.toggle('c',i===cur));grid.classList.add('o');const c=grid.querySelector('.c');if(c)c.scrollIntoView({block:'center'})};
+grid.addEventListener('click',e=>{if(e.target===grid)grid.classList.remove('o')});
+document.getElementById('hint').textContent=innerHeight>innerWidth?'Поверните телефон':'';
+addEventListener('resize',()=>{document.getElementById('hint').textContent=innerHeight>innerWidth?'Поверните телефон':''});
+go(cur,false);
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script>
+</body>
+</html>
